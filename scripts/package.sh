@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app="build/Kiriş.app"
-[[ -d "$app" ]] || scripts/build.sh
+[[ -d "$app" ]] || bash scripts/build.sh
 mkdir -p dist
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then
   ditto -c -k --keepParent "$app" build/Kiris-notary.zip

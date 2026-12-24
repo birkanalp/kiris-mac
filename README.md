@@ -43,8 +43,8 @@ Kiriş kayıtlarını `~/Library/Application Support/Kiris/` altında tutar. Dos
 Xcode ya da Xcode Command Line Tools bulunan Mac’te proje klasöründen çalıştırın:
 
 ```sh
-./scripts/build.sh
-./scripts/package.sh
+bash scripts/build.sh
+bash scripts/package.sh
 ```
 
 Birinci komut iki mimariyi derler, uygulama paketini doğrular ve yerel testleri çalıştırır. İkincisi DMG, ZIP ve sağlama toplamlarını `dist/` altında hazırlar. Developer ID Application imzası için `SIGN_IDENTITY` ile derleyin. Apple noter onayı için paketleme sırasında hazırlanmış Anahtar Zinciri profilinin adını `NOTARY_PROFILE` ile verin.
