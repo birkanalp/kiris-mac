@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kiriş, macOS menü çubuğunda pano geçmişinizi, ekran görüntülerinizi, canlı CPU ve RAM bilgilerini ve Codex ile Claude Code limitlerini bir araya getirir.">
+<meta name="theme-color" content="#f4f5ed">
+<title>Kiriş · macOS menü çubuğu yardımcısı</title>
+<style>
+:root{color-scheme:light;--paper:#f4f5ed;--ink:#132722;--muted:#49635a;--line:#d0dad0;--green:#155842;--accent:#c6ed99;--card:#fcfdf7;--radius:24px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--green);text-underline-offset:3px}
+a:focus-visible{outline:3px solid #1f7a55;outline-offset:5px}
+.shell{width:min(1170px,calc(100% - 72px));margin-inline:auto}
+header .shell{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-block:19px;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:750;font-size:24px;letter-spacing:-.055em}
+.mark{display:grid;place-content:center;justify-items:center;gap:3px;width:33px;height:33px;border-radius:11px;background:#185640}
+.mark i{width:16px;height:3px;border-radius:2px;background:#e1f8cf}.mark i:nth-child(2){width:12px}.mark i:nth-child(3){width:8px}
+nav{display:flex;align-items:center;gap:24px}nav a{color:var(--ink);font-size:14px;text-decoration:none;font-weight:630}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 20px;text-decoration:none;font-weight:720;border-radius:11px;background:var(--green);color:white}
+.button:hover{background:#0c4734}.button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}.button.alt:hover{background:#e5ebe0}
+.hero{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(35px,6vw,95px);align-items:center;padding-block:72px 64px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(48px,6.7vw,99px);font-weight:750;letter-spacing:-0.087em;line-height:.96;max-width:9ch}
+h1 span{color:var(--green)}
+.lead{margin-top:27px;color:var(--muted);max-width:46ch;font-size:clamp(17px,2vw,20px);line-height:1.48}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.compat{font-size:14px;margin-top:12px;color:var(--muted)}
+.demo{margin:0;background:#d8e8d6;border:1px solid #c5d7ca;border-radius:var(--radius);padding:35px 32px 20px;min-width:0;background-image:radial-gradient(ellipse at 8% 100%,#b8d4bd,transparent 69%),radial-gradient(ellipse at 90% 0%,#ecf7de,transparent 75%)}
+.mock-mac{background:#e5eee8;border:1px solid #a1b9aa;border-radius:14px;min-height:365px;overflow:hidden;box-shadow:0 15px 33px #1a492b2a}
+.mock-bar{display:flex;justify-content:space-between;gap:8px;padding:7px 16px;background:#f7faf3;color:#354e43;border-bottom:1px solid #ccd8cc;font-size:12px;font-weight:650}
+.mock-panel{max-width:342px;margin:15px 14px 22px auto;padding:15px;background:#fcfdf8;border:1px solid #dbe8da;border-radius:13px;box-shadow:0 18px 35px #23452d22}
+.mock-head{display:flex;align-items:center;justify-content:space-between;font-weight:740;color:var(--green);font-size:21px}
+.mock-head span{font-size:15px}
+.mock-tabs{display:grid;grid-template-columns:1fr 1.3fr;background:#e9eee8;margin:10px 0 12px;padding:3px;border-radius:7px;font-size:12px;text-align:center}
+.mock-tabs strong{background:white;border-radius:5px;box-shadow:0 1px 2px #142a2330}
+.mock-row{display:flex;align-items:center;gap:9px;background:#f0f4ed;padding:7px;border-radius:7px;margin:5px 0;font-size:13px}
+.mock-mini{height:33px;min-width:38px;display:grid;place-content:center;background:#d6ead9;border-radius:5px;color:#145540;font-weight:700}
+.mock-row small{display:block;color:var(--muted);font-size:10px}
+.mock-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #e0e9df;padding-top:9px;margin-top:12px;font-size:11px;font-weight:650;color:#38544c}
+figcaption{font-size:12px;margin-top:12px;text-align:center;color:#325749}
+.details{border-top:1px solid var(--line);padding-block:52px 68px}
+h2{font-size:clamp(31px,5vw,54px);font-weight:740;letter-spacing:-.065em;line-height:1.08;margin-bottom:24px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid #d9e2d7;border-radius:18px;padding:27px;min-height:180px}
+.tile h3{font-size:21px;letter-spacing:-.033em;margin:10px 0 5px}.tile p{color:var(--muted);max-width:54ch}
+.glyph{display:grid;place-items:center;width:36px;height:34px;border-radius:9px;background:#e5efde;color:var(--green);font-weight:800}
+.install{background:#e5eee1;padding:57px 0}.install .shell{display:grid;grid-template-columns:1fr 1.2fr;gap:20px 65px}.install h2{margin-bottom:10px}
+.install p,.install li{color:#38564d}.install ol{margin:0;padding-left:22px}.install li+li{margin-top:11px}
+kbd{background:#fcfdf7;color:#17392e;border:1px solid #bbcebf;border-radius:5px;padding:1px 5px;font:600 14px ui-monospace,monospace;white-space:nowrap}
+.note{margin-top:14px;font-size:14px}
+footer .shell{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding-block:24px}
+footer p{color:var(--muted);max-width:65ch;font-size:14px}
+@media(max-width:840px){.hero{gap:32px;grid-template-columns:1fr;padding-block:46px}.demo{max-width:590px}.shell{width:calc(100% - 36px)}h1{max-width:12ch}.install .shell{grid-template-columns:1fr}.details{padding-block:39px 45px}}
+@media(max-width:510px){header nav{gap:13px}nav a{font-size:12px}.tiles{grid-template-columns:1fr}.tile{padding:21px;min-height:0}.demo{padding:17px 12px 11px}.mock-mac{min-height:0}.mock-panel{margin:9px}.mock-bar{padding-inline:8px}.mock-bar span:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell">
+    <a class="brand" href="#" aria-label="Kiriş ana sayfa"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Kiriş</a>
+    <nav aria-label="Sayfa bölümleri"><a href="#ozellikler">Özellikler</a><a href="#kurulum">Kurulum</a><a href="https://github.com/birkanalp/kiris-mac">GitHub</a></nav>
+  </div>
+</header>
+<main>
+  <section class="hero shell">
+    <div>
+      <h1>Son kopyanız <span>menü çubuğunda.</span></h1>
+      <p class="lead">Pano geçmişine ve ekran görüntülerine ekrandan ayrılmadan dönün. CPU, bellek ve desteklenen yapay zekâ kullanım limitlerinizi takip edin.</p>
+      <div class="cta">
+        <a class="button" href="https://github.com/birkanalp/kiris-mac/releases/download/v1.0.0/Kiris-1.0.0-universal.dmg">macOS için indir <span aria-hidden="true">↓</span></a>
+        <a class="button alt" href="https://github.com/birkanalp/kiris-mac/releases/tag/v1.0.0">Sürüm bilgileri</a>
+      </div>
+      <p class="compat">macOS 14 ve üzeri · Apple silicon ve Intel</p>
+    </div>
+    <figure class="demo">
+      <div class="mock-mac" aria-hidden="true">
+        <div class="mock-bar"><span>● &nbsp; Düzen &nbsp; Görünüm</span><span>CPU %12 &nbsp; RAM %48 &nbsp; 10:42</span></div>
+        <div class="mock-panel">
+          <div class="mock-head">Kiriş <span>⌑ &nbsp; ⚙</span></div>
+          <div class="mock-tabs"><strong>Pano</strong><span>Ekran görüntüleri</span></div>
+          <div class="mock-row"><span class="mock-mini">Aa</span><div>Haftalık toplantı notları<small>24 Ara · 10:42</small></div></div>
+          <div class="mock-row"><span class="mock-mini">↗</span><div>Proje bağlantısı<small>24 Ara · 10:39</small></div></div>
+          <div class="mock-row"><span class="mock-mini">Aa</span><div>Gönderilecek kısa özet<small>24 Ara · 10:37</small></div></div>
+          <div class="mock-foot"><span>CPU %12</span><span>RAM %48</span><span>Pencereyi aç</span></div>
+        </div>
+      </div>
+      <figcaption>Hızlı panel önizlemesi · Örnek içerik ve ölçümler</figcaption>
+    </figure>
+  </section>
+  <section class="details shell" id="ozellikler">
+    <h2>Gün içinde elinizin altında</h2>
+    <div class="tiles">
+      <article class="tile"><div class="glyph" aria-hidden="true">⌘</div><h3>Pano geçmişi</h3><p>Metinleri, bağlantıları, görselleri ve dosya başvurularını kaydırarak bulun. Bir öğeyi seçin ve hedef uygulamada <kbd>⌘V</kbd> ile yapıştırın. Pano ve ekran görüntüsü limitlerini ayrı ayrı ayarlayın.</p></article>
+      <article class="tile"><div class="glyph" aria-hidden="true">⌑</div><h3>Yapıştırmaya hazır ekran görüntüleri</h3><p>Alanı, pencereyi veya ana ekranı yakalayın. Kiriş görüntüyü kendi klasörüne arşivler ve otomatik kopyalama açıksa panoya alır. macOS kısayollarınızı ayrı klasör seçerek de kullanabilirsiniz.</p></article>
+      <article class="tile"><div class="glyph" aria-hidden="true">▤</div><h3>Canlı CPU ve bellek</h3><p>İşlemci ve bellek kullanımını menü çubuğunda sürekli görün. Ana pencerede güncel ölçümü ve bellek miktarını kontrol edin.</p></article>
+      <article class="tile"><div class="glyph" aria-hidden="true">◴</div><h3>Codex ve Claude Code limitleri</h3><p>Sağlayıcınız destekliyorsa 5 saatlik ve 7 günlük kalan payı görün. Codex yerel ChatGPT oturumundan yenilenir. Claude Code, veri paylaşımı etkinleştirildikten sonraki ilk yanıtla ölçüm gönderir.</p></article>
+    </div>
+  </section>
+  <section class="install" id="kurulum">
+    <div class="shell">
+      <div><h2>Kurulum</h2><p>Menü çubuğunda Kiriş’e tıklayın veya <kbd>⌃⌥K</kbd> ile hızlı paneli açın.</p></div>
+      <div>
+        <ol>
+          <li>DMG dosyasını açıp Kiriş’i Uygulamalar klasörüne taşıyın.</li>
+          <li>Kiriş ile alan yakalamak için <kbd>⌥⇧4</kbd>, ana ekran için <kbd>⌥⇧3</kbd> kullanın. İstenirse ekran kaydı iznini verin.</li>
+          <li>Mevcut macOS çekim kısayollarınız için Kiriş’in Ayarlar bölümündeki klasör adımlarını izleyin.</li>
+          <li>Yapay zekâ limitleri için sağlayıcının komut satırı aracını kurun ve Kiriş’in ilgili kartından oturum açın.</li>
+        </ol>
+        <p class="note">İlk sürüm Apple noter onayı taşımıyor. macOS açılışı engellerse kaynak kodundan derleme seçeneğini sürüm sayfasında bulabilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="shell"><p>Pano kayıtları ve ekran görüntüleri Mac’inizde saklanır. Yapay zekâ limitleri sağlayıcınızın kendi aracı üzerinden gelir.</p><a href="https://github.com/birkanalp/kiris-mac">Kaynak ve kurulum kılavuzu</a></div>
+</footer>
+</body>
+</html>
